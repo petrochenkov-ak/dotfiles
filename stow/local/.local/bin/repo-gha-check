@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+{ set +x; } 2>/dev/null
+
+if [ ! -S "${DOCKER_SOCK:-}" ]; then
+    printf '%s\n' "Error: DOCKER_SOCK is not a valid socket" >&2
+    exit 1
+fi
+
+if [ ! -S "${SSH_AUTH_SOCK:-}" ]; then
+    printf '%s\n' "Error: SSH_AUTH_SOCK is not a valid socket" >&2
+    exit 1
+fi
+
+if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
+    printf '%s\n' "Error: GITHUB_ACTIONS must be true" >&2
+    exit 1
+fi
+
+if [ -z "${GITHUB_WORKSPACE:-}" ]; then
+    printf '%s\n' "Error: GITHUB_WORKSPACE is not set" >&2
+    exit 1
+fi
+
+if [ -z "${GITHUB_TOKEN:-}" ]; then
+    printf '%s\n' "Error: GITHUB_TOKEN is not set" >&2
+    exit 1
+fi
+
+if [ -z "${GH_TOKEN:-}" ]; then
+    printf '%s\n' "Error: GH_TOKEN is not set" >&2
+    exit 1
+fi

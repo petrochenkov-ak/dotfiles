@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 { set +x; } 2>/dev/null
 
-
-current_branch=$(git symbolic-ref --short HEAD) || exit 1
-status=$(git status --porcelain) || exit 1
-
 ( set -x; repo-git-dir-check ) || exit 1
-
 ( set -x; git init -q ) || exit 1
+
 if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+  ( set -x; git add -A ) || exit 1
   ( set -x; git commit -q --allow-empty -m "chore: initial commit" ) || exit 1
   exit 0
 fi
+
+current_branch=$(git symbolic-ref --short HEAD) || exit 1
+status=$(git status --porcelain) || exit 1
 
 [ -z "$status" ] && exit 0
 

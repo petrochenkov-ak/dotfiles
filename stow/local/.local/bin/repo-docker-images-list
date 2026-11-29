@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+{ set +x; } 2>/dev/null
+
+find docker/images -mindepth 1 -maxdepth 1 -type d ! -name '.*' ! -name '_*' -exec basename {} + | sort

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+{ set +x; } 2>/dev/null
+
+( set -x; git-repos-scripts-dir-check ) || exit 1
+
+owner="$(git-repos-owner)" || exit 1
+git_root="$(cd "$HOME/git" 2>/dev/null && pwd -P)"
+
+if [[ -n "$owner" ]]; then
+  search_root="$git_root/$owner"
+  depth=1
+else
+  search_root="$git_root"
+  depth=2
+fi
+
+( set -x; find "$search_root" -mindepth "$depth" -maxdepth "$depth" -type d -not -path '*/.*' -print | sort ) || exit 1

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+{ set +x; } 2>/dev/null
+
+( set -x; test -n "${DOCKER_SOCK:-}" ) || exit 1
+( set -x; test -S "$DOCKER_SOCK" ) || exit 1
+( set -x; test -S "/run/host-services/ssh-auth.sock" ) || exit 1
+
+files=(
+  "$HOME/.secrets/gha/env"
+  "$HOME/.ssh/known_hosts"
+  "$HOME/.secrets/gha/ssh_config"
+  "$HOME/.secrets/gha/gitconfig"
+)
+
+for f in "${files[@]}"; do
+  ( set -x; test -f "$f" ) || exit 1
+done

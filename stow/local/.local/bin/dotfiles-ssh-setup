@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+( set -x; chmod 700 ~/.ssh ) || exit 1
+
+( set -x; find -L ~/.ssh -type d -exec chmod 700 {} + ) || exit 1
+( set -x; find -L ~/.ssh -type f ! -name "*.pub" ! -name "known_hosts*" -exec chmod 600 {} + ) || exit 1
+( set -x; find -L ~/.ssh -type f \( -name "*.pub" -o -name "known_hosts*" \) -exec chmod 644 {} + ) || exit 1
+
+if [ -d ~/.ssh/keys ]; then
+    ( set -x; find -L ~/.ssh/keys -type f ! -name "*.*" -exec ssh-add --apple-use-keychain {} + ) || exit 1
+fi
+
+( set -x; ssh-add -l || true ) || exit 1
+# /usr/sbin/chown -R $(id -u):$(id -g) ~/.ssh || exit 1

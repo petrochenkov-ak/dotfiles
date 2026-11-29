@@ -16,16 +16,15 @@ shift
 
 repo_full_name=$(repo-gh-full-name) || exit 1
 work_tmp=$(set -x; repo-mktemp "$image_name") || exit 1
-env_file=$(set -x; repo-gha-docker-env-mktemp "$repo_full_name") || exit 1
 
 cleanup() {
-  rm -rf "$work_tmp" "$env_file"
+  rm -rf "$work_tmp"
 }
 trap cleanup EXIT
 
 ( set -x; repo-gha-git-clone "$work_tmp" ) || exit 1
 
-raw_opts=$(set -x; cd "$work_tmp" && repo-gha-docker-opts "$env_file") || exit 1
+raw_opts=$(set -x; cd "$work_tmp" && repo-gha-docker-opts) || exit 1
 IFS=$'\n' read -r -d '' -a docker_opts <<< "$raw_opts"
 
 ( set -x; docker run --rm "${docker_opts[@]}" "$image" "$@" ) || exit 1

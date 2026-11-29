@@ -1,6 +1,7 @@
 TARGETS := \
 	$(HOME)/git/petrochenkov-ak/.scripts \
 	$(HOME)/git/petrochenkov-ak-gha/.scripts \
+	$(HOME)/git/petrochenkov-ak-infra/.scripts \
 	$(HOME)/git/petrochenkov-ak-lab/.scripts
 
 .PHONY: all
