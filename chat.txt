@@ -1,3 +1,0 @@
-repo-scaffold-sync или как-то еще? repo-dotfiles-sync, repo-files-sync, repo-templates-sync и тд могут же быть варианты
-или может быть сделать ход конем и явно обознать как repo-ignored-sync, repo-git-ignored-sync и тд чтобы подчеркнуть что это ignored в git и мы отдельно это генерируем
-с другой стороны важнее что мы генерируем а не то что оно git ignored. git ignored yes/no по идее ничего не меняет в процессе

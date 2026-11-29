@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+{ set +x; } 2>/dev/null
+
+git_root="$(cd "$HOME/git" 2>/dev/null && pwd -P)"
+if [[ -z "$git_root" ]]; then
+  echo "Error: Directory '$HOME/git' does not exist" >&2
+  exit 1
+fi
+
+script_dir="$(pwd -P)"
+
+if [[ "$script_dir" =~ ^"$git_root"/\.scripts(/|$) ]] || [[ "$script_dir" =~ ^"$git_root"/[^/]+/\.scripts(/|$) ]]; then
+  exit 0
+fi
+
+echo "Error: Script must be located inside '$git_root/.scripts' or '$git_root/<owner>/.scripts' (including subdirectories)" >&2
+exit 1

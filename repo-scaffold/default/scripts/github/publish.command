@@ -5,4 +5,4 @@
 
 ( set -x; repo-gh-publish ) || exit
 ( set -x; gh repo view --web ) || exit
-( set -x; osascript -e "tell application \"Terminal\" to close window 1 saving no" )
+# ( set -x; osascript -e "tell application \"Terminal\" to close window 1 saving no" )

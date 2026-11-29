@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+{ set +x; } 2>/dev/null
+
+git_root="$(cd "$HOME/git" 2>/dev/null && pwd -P)"
+script_dir="$(pwd -P)"
+
+if [[ "$script_dir" =~ ^"$git_root"/([^/]+)/\.scripts(/|$) ]]; then
+  echo "${BASH_REMATCH[1]}"
+fi;:

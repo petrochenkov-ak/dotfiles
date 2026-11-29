@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  echo "Usage: $(basename "$0") <service_dir>" >&2
+  exit 1
+fi
+
+SVC_DIR="$1"
+CONF="$SVC_DIR/openssl.conf"
+
+if [[ ! -f "$PKI_CA_DIR/ca.key" || ! -f "$PKI_CA_DIR/ca.crt" ]]; then
+  echo "CA not found in $PKI_CA_DIR. Run init-ca first." >&2
+  exit 1
+fi
+
+if [[ ! -f "$CONF" ]]; then
+  echo "Service config not found: $CONF" >&2
+  exit 1
+fi
+
+KEY="$SVC_DIR/tls.key"
+CSR="$SVC_DIR/tls.csr"
+CRT="$SVC_DIR/tls.crt"
+
+(
+  set -x
+  openssl req -new -nodes \
+    -keyout "$KEY" \
+    -out "$CSR" \
+    -config "$CONF"
+)
+
+(
+  set -x
+  openssl x509 -req -days 825 \
+    -in "$CSR" \
+    -CA "$PKI_CA_DIR/ca.crt" \
+    -CAkey "$PKI_CA_DIR/ca.key" \
+    -CAcreateserial \
+    -CAserial "$PKI_CA_DIR/ca.srl" \
+    -out "$CRT" \
+    -extfile "$CONF" \
+    -extensions ext
+)
+
+( set -x; rm -f "$CSR" ) || exit 1
+( set -x; chmod 600 "$KEY" ) || exit 1

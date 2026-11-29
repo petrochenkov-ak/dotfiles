@@ -1,0 +1,23 @@
+docker/compose/{project/{env}/docker-compose.yaml
+
+структура совпадает со структурой на сервере
+/etc/{project/{env}/docker-compose.yaml
+
+но infra проекты могут быть без env
+docker/compose/{project}/docker-compose.yaml
+пример:
+docker/compose/infra-docker-registry/docker-compose.yaml
+/etc/infra-docker-registry/docker-compose.yaml
+
+а это уже ломает convention, скрипты
+как быть
+1) менять скрипты
+2) менять convention
+3) другое
+
+оцени варианты таблицей 1..100
+---
+придумал как копировать скрипты
+1) infra-xxx - копируем в корень таких директорий
+2) local - копируем в нее .scripts для local
+3) prod/etc env -  - копируем в нее .scripts для остальных env

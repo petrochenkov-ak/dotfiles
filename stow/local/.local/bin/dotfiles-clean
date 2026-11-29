@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+( set -x; find $PWD -name ".DS_Store" -delete ) || exit 1
+( set -x; find ~ -maxdepth 4 \( -path "$HOME/[!.]*" -o -name ".Trash*" \) -prune -o -type l ! -exec test -e {} \; -delete 2>/dev/null || true ) || exit 1
+( set -x; find ~ -maxdepth 4 \( -path "$HOME/[!.]*" -o -name ".Trash*" \) -prune -o -mindepth 2 -type d -empty -delete 2>/dev/null || true ) || exit 1
