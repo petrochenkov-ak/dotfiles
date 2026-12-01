@@ -7,9 +7,9 @@
 ( set -x; repo-scaffold-sync-scripts ) || exit 1
 ( set -x; git init -q ) || exit 1
 ( set -x; repo-gh-git-remote-set ) || exit 1
-( set -x; repo-git-fetch-rebase-main ) || exit 1
 ( set -x; repo-git-checkout-ai-branch ) || exit 1
 ( set -x; repo-git-commit ) || exit 1
+( set -x; repo-git-fetch-rebase-main ) || exit 1
 ( set -x; repo-gh-create ) || exit 1
 ( set -x; repo-gh-set-secrets ) || exit 1
 ( set -x; repo-git-push ) || exit 1

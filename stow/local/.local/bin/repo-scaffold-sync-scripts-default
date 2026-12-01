@@ -8,6 +8,7 @@ if [ -d ".scripts" ]; then
 fi
 
 # default
+( set -x; rsync -aL --delete --mkpath --chmod=+x "$SRC_DIR/ai/." "$PWD/.scripts/ai/" ) || exit 1
 ( set -x; rsync -aL --delete --mkpath --chmod=+x "$SRC_DIR/git/." "$PWD/.scripts/git/" ) || exit 1
 ( set -x; rsync -aL --delete --mkpath --chmod=+x "$SRC_DIR/github/." "$PWD/.scripts/github/" ) || exit 1
 ( set -x; rsync -aL --delete --mkpath --chmod=+x "$SRC_DIR/repo-scaffold-sync.sh" "$PWD/.scripts/repo-scaffold-sync.sh" ) || exit 1
