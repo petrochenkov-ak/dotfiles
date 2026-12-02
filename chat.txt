@@ -1,0 +1,13 @@
+у меня зеркалирование в свой pypiserver в python-requirements-mirror-gha. думаю поэтому вопрос в том как корректнее
+
+1)
+python-requirements-pypiserver-mirror-gha
+python-packages-pypiserver-publish-gha
+GHA_PYPISERVER_XXX переменные
+2)
+python-requirements-mirror-gha
+python-packages-publish-gha
+перепменные через GHA_UV_XXX для python-packages-publish-gha как минимум
+3) другое
+
+оцени таблицей по шкале 1..100

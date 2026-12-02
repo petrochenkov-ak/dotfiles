@@ -3,9 +3,13 @@ set -euo pipefail
 
 BIN_DIR="$HOME/git/petrochenkov-ak-gha/docker-bake-json-gen-gha/docker/images/docker-bake-json-gen-gha/rootfs/usr/local/bin"
 
+set -a
+. ~/.secrets/gha/gha.env || exit 1
+set +a
 export PATH="$BIN_DIR:$PATH"
-export POSTGRES_VERSION=18
-export PYTHON_VERSION=3.14
+
+echo GHA_PYTHON_VERSION=$GHA_PYTHON_VERSION
+echo GHA_POSTGRES_VERSION=$GHA_POSTGRES_VERSION
 
 ( set -x; find "$BIN_DIR" -maxdepth 1 -type f -exec chmod +x {} + ) || exit 1
 ( set -x; gha-check && gha-process ) || exit 1

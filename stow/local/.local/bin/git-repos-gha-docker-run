@@ -1,27 +1,12 @@
 #!/usr/bin/env bash
 { set +x; } 2>/dev/null
 
-usage() {
-  echo "Usage: $(basename "${BASH_SOURCE}") <image_name> [-- <command> [args...]]" >&2
+if [[ $# -ne 1 ]]; then
+  echo "Usage: $(basename "${BASH_SOURCE}") <image_name>" >&2
   exit 1
-}
-
-[[ $# -lt 1 ]] && usage
+fi
 
 IMAGE_NAME="$1"
-shift
-
-CHECK_CMD=()
-if [[ $# -gt 0 ]]; then
-  if [[ "$1" == "--" ]]; then
-    shift
-    [[ $# -eq 0 ]] && { echo "Error: Missing command after '--'" >&2; usage; }
-    CHECK_CMD=("$@")
-  else
-    echo "Error: Unexpected argument '$1'" >&2
-    usage
-  fi
-fi
 
 TARGETS=()
 while IFS= read -r dir; do
@@ -30,16 +15,43 @@ done < <(git-repos-dir-list) || exit 1
 
 ( set -x; docker-vm-start ) || exit 1
 ( set -x; gh-ssh-check ) || exit 1
+
+set -a
+. ~/.secrets/gha/gha.env || exit 1
+set +a
+
 ( set -x; repo-gha-check ) || exit 1
 TAG=$(set -x; docker-image-default-tag "$IMAGE_NAME") || exit 1
 IMAGE="${IMAGE_NAME%%:*}:${TAG}"
 
+SKIP_SCRIPT=$(mktemp -t "gha-skip-reason.${IMAGE_NAME%%:*}.XXXXXX") || exit 1
+trap 'rm -f "$SKIP_SCRIPT"' EXIT
+( set -x; docker run --rm --entrypoint cat "${DOCKER_REGISTRY_HOST}/${IMAGE}" /usr/local/bin/gha-skip-reason > "$SKIP_SCRIPT" ) || exit 1
+chmod +x "$SKIP_SCRIPT" || exit 1
+
 for dir in "${TARGETS[@]}"; do
-  if [[ ${#CHECK_CMD[@]} -gt 0 ]]; then
-    ( cd "$dir" && "${CHECK_CMD[@]}" ) || continue
+  GITHUB_REPOSITORY=$(cd "$dir" && repo-gh-full-name) || exit 1
+  SKIP_REASON=$(
+    cd "$dir" || exit 1
+    GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+    GITHUB_REPOSITORY_OWNER="${GITHUB_REPOSITORY%%/*}" \
+    "$SKIP_SCRIPT"
+  ) || {
+    echo "Error: gha-skip-reason failed in '$dir'" >&2
+    ( set -x; terminal-bell ) || exit 1
+    exit 1
+  }
+
+  if [[ -n "$SKIP_REASON" ]]; then
+    echo "SKIP ($dir): $SKIP_REASON"
+    continue
   fi
 
-  ( set -x; cd "$dir" && repo-gha-docker-run "$IMAGE" ) || {
+  (
+    set -x
+    cd "$dir" && \
+    repo-gha-docker-run "$IMAGE"
+  ) || {
     echo "Error: repo-gha-docker-run '$IMAGE' failed in '$dir' (exit code: $?)" >&2
     ( set -x; terminal-bell ) || exit 1
     exit 1
