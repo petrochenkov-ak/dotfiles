@@ -1,25 +1,21 @@
 #!/usr/bin/env bash
-set -euo pipefail
-{ set +x; } 2>/dev/null
 
-GITHUB_REPOSITORY=$(set -x; repo-gh-full-name) || exit 1
 COMMIT_SHA=$(set -x; git rev-parse HEAD) || exit 1
 GITHUB_RUN_ID=$(date +%s) || exit 1
 GITHUB_WORKSPACE="/github/workspace"
 
 OPTS=(
-  "--env-file" "$HOME/.secrets/gha.env"
+  "--env-file" "$HOME/.secrets/gha/gha.env"
+  "-e" "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
   "-e" "GITHUB_RUN_ID=$GITHUB_RUN_ID"
   "-e" "GITHUB_SHA=$COMMIT_SHA"
-  "-e" "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
+  "-v" "/run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock"
   "-v" "$DOCKER_SOCK:/var/run/docker.sock"
+  "-v" "$HOME/.ssh/known_hosts:/root/.ssh/known_hosts:ro"
+  "-v" "$HOME/.secrets/gha/gitconfig:/root/.gitconfig:ro"
+  "-v" "$HOME/.secrets/gha/ssh_config:/root/.ssh/config:ro"
   "-v" "$PWD:$GITHUB_WORKSPACE"
   "-w" "$GITHUB_WORKSPACE"
-  "-v" "/run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock"
-  "-v" "$HOME/.ssh/known_hosts:/root/.ssh/known_hosts:ro"
-  "-v" "$HOME/.secrets/pgpass:/root/.pgpass:ro"
-  "-v" "$HOME/.secrets/gha/ssh_config:/root/.ssh/config:ro"
-  "-v" "$HOME/.secrets/gha/gitconfig:/root/.gitconfig:ro"
 )
 
 printf '%s\n' "${OPTS[@]}"

@@ -14,7 +14,7 @@ shift
 ( set -x; repo-git-dir-check ) || exit 1
 ( set -x; repo-gha-prepare ) || exit 1
 
-repo_full_name=$(repo-gh-full-name) || exit 1
+GITHUB_REPOSITORY=$(set -x; repo-gh-full-name) || exit 1
 work_tmp=$(set -x; repo-mktemp "$image_name") || exit 1
 
 cleanup() {
@@ -24,7 +24,7 @@ trap cleanup EXIT
 
 ( set -x; repo-gha-git-clone "$work_tmp" ) || exit 1
 
-raw_opts=$(set -x; cd "$work_tmp" && repo-gha-docker-opts) || exit 1
+raw_opts=$(set -x; export GITHUB_REPOSITORY="$GITHUB_REPOSITORY" && cd "$work_tmp" && repo-gha-docker-opts) || exit 1
 IFS=$'\n' read -r -d '' -a docker_opts <<< "$raw_opts"
 
 ( set -x; docker run --rm "${docker_opts[@]}" "$image" "$@" ) || exit 1

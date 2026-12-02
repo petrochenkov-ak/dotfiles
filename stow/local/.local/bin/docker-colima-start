@@ -24,7 +24,9 @@ if ! colima status >/dev/null 2>&1; then
   ( set -x; colima ssh -- sudo mkdir -p /etc/docker/certs.d/registry.docker.internal:5000 ) || exit 1
   ( set -x; colima ssh -- sudo tee /etc/docker/certs.d/registry.docker.internal:5000/ca.crt < ~/.docker/certs.d/registry.docker.internal:5000/ca.crt >/dev/null ) || exit 1
 fi
-
+if [ ! -S /var/run/docker.sock ]; then
+  ( set -x; sudo ln -sf "${HOME}/.config/colima/default/docker.sock" /var/run/docker.sock ) || exit 1
+fi
 if [ "${current_context}" != "colima" ]; then
   ( set -x; docker context use colima ) || exit 1
 fi
